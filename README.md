@@ -1,59 +1,156 @@
-# Blockchain Voting System - Login Page
+# Secure Electronic Voting System
 
-A Node.js web server serving a secure login page for the blockchain voting system.
+A secure web based electronic voting application built using **Node.js**, **Express.js**, and **Visual Studio Code**. The project allows users to register, log in, and cast a single vote in a government style election while ensuring that every user can vote only once. The system focuses on authentication, vote integrity, and secure data handling.
+
+> **Note:** This project is currently intended for educational purposes and runs locally on **localhost**. It is not deployed to a public server.
+
+---
+
+## Features
+
+* User registration with secure authentication
+* User login system
+* Password hashing for secure password storage
+* One vote per registered user
+* Candidate selection page
+* Secure vote submission
+* Vote storage in the database
+* Duplicate vote prevention
+* Protected routes using authentication
+* User friendly interface
+* Admin functionality for election management
+* Input validation
+* Basic security against common web vulnerabilities
+
+---
+
+## Technology Stack
+
+### Frontend
+
+* HTML
+* CSS
+* JavaScript
+
+### Backend
+
+* Node.js
+* Express.js
+
+### Development Environment
+
+* Visual Studio Code
+
+### Database
+
+* MySQL *(Replace this if you used MongoDB or another database.)*
+
+---
+
+## How It Works
+
+1. A new user creates an account.
+2. The user logs in using their credentials.
+3. After successful authentication, the user is redirected to the voting page.
+4. The user selects a candidate and submits their vote.
+5. The system checks whether the user has already voted.
+6. If the user has not voted before, the vote is recorded successfully.
+7. Once a vote is submitted, the same account cannot vote again.
+8. Election results can be viewed by the administrator.
+
+---
+
+## Security Features
+
+* Passwords are securely hashed before being stored.
+* Authentication protects restricted pages.
+* Only logged in users can access the voting system.
+* Duplicate voting is prevented.
+* User input is validated before processing.
+* Protection against common vulnerabilities such as SQL Injection and Cross Site Scripting.
+* Secure routing using Express middleware.
+
+---
 
 ## Project Structure
 
 ```
-├── server.js          # Node.js Express server
-├── login.html         # Login page HTML
-├── images/            # User ID image
-├── package.json       # Project dependencies
-└── README.md          # This file
+Secure-Electronic-Voting-System/
+│
+├── public/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+├── routes/
+│
+├── views/
+│
+├── middleware/
+│
+├── database/
+│
+├── app.js
+├── package.json
+└── README.md
 ```
 
-## Installation & Setup
+---
 
-### 1. Install Dependencies
+## Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/yourusername/yourrepository.git
+```
+
+Go to the project folder
+
+```bash
+cd yourrepository
+```
+
+Install dependencies
+
 ```bash
 npm install
 ```
 
-### 2. Run the Server
+Start the server
+
 ```bash
 npm start
 ```
 
-The server will start on `http://localhost:3000`
+Open your browser and visit
 
-### 3. Access the Login Page
-Open your browser and go to: **http://localhost:3000**
+```
+http://localhost:3000
+```
 
-## Features
+---
 
-✅ Modern, responsive login page  
-✅ Circular USER ID profile image  
-✅ Username input with low-opacity placeholder  
-✅ Password input with visibility toggle  
-✅ Login button  
-✅ Sign Up link  
-✅ Terms and Conditions footer  
+## Future Improvements
 
-## Technology Stack
+* Email verification
+* Two factor authentication
+* Election scheduling
+* Live result dashboard
+* Audit logs
+* Responsive mobile interface
+* HTTPS deployment
+* Docker support
+* Cloud database integration
 
-- **Backend:** Node.js with Express.js
-- **Frontend:** HTML, CSS, Vanilla JavaScript
-- **Server Port:** 3000 (configurable via PORT environment variable)
+---
 
-## Next Steps
+## Disclaimer
 
-- Implement backend authentication API endpoints
-- Connect to MongoDB database
-- Integrate Ethereum blockchain functionality
-- Add smart contracts for voting logic
+This project was developed for educational and demonstration purposes only. It is not affiliated with any government election authority and should not be used for official elections without extensive security testing, legal compliance, and infrastructure improvements.
 
-## Notes
+---
 
-- The login page is served as static content
-- Images are served from the `images/` folder
-- All styling and functionality is client-side
+## Author
+
+Developed by **Reyaansh Singh**
