@@ -41,10 +41,6 @@ A secure web based electronic voting application built using **Node.js**, **Expr
 
 * Visual Studio Code
 
-### Database
-
-* MySQL *(Replace this if you used MongoDB or another database.)*
-
 ---
 
 ## How It Works
