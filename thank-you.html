@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You - SecureVote</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .thank-you-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px 50px;
+            max-width: 500px;
+            text-align: center;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: scaleUp 0.6s ease-out;
+        }
+
+        @keyframes scaleUp {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .checkmark {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            position: relative;
+            animation: popIn 0.6s ease-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .checkmark::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            color: white;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+
+        .thank-you-message {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .party-voted {
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.05) 0%, rgba(39, 174, 96, 0.1) 100%);
+            border: 2px solid #27ae60;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .party-voted p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .party-voted-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #27ae60;
+        }
+
+        .voting-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .voting-info strong {
+            color: #333;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-direction: column;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+
+        .footer-message {
+            font-size: 12px;
+            color: #999;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .footer-message strong {
+            color: #667eea;
+        }
+
+        .footer-message a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer-message a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .thank-you-container {
+                padding: 40px 25px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .checkmark {
+                width: 60px;
+                height: 60px;
+            }
+
+            .checkmark::after {
+                font-size: 40px;
+            }
+
+            .party-voted-name {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="thank-you-container">
+        <div class="checkmark"></div>
+
+        <h1>Thank You for Voting!</h1>
+
+        <p class="thank-you-message">
+            Your vote has been successfully recorded and is secure in our blockchain-based voting system.
+        </p>
+
+        <div class="party-voted" id="partyVotedBox">
+            <p>You voted for:</p>
+            <div class="party-voted-name" id="partyName">Party Name</div>
+        </div>
+
+        <div class="voting-info">
+            <p><strong>Important Information:</strong></p>
+            <p>✓ Your vote has been encrypted and securely stored</p>
+            <p>✓ Your vote is final and cannot be changed</p>
+            <p>✓ You cannot vote again in this election</p>
+            <p>✓ Election results will be announced soon</p>
+        </div>
+
+        <div class="button-group">
+            <a href="/" class="btn btn-primary">Back to Home</a>
+            <a href="/login-check" class="btn btn-secondary">View Your Vote</a>
+        </div>
+
+        <div class="footer-message">
+            This is a <strong>SecureVote</strong> election conducted using blockchain technology. <a href="/terms">Learn more</a>
+        </div>
+    </div>
+
+    <script>
+        // Get party from URL parameter
+        function getPartyFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const partyId = params.get('party');
+            
+            const parties = {
+                'bjp': 'BJP - Bharatiya Janata Party',
+                'congress': 'Indian National Congress',
+                'aap': 'AAP - Aam Aadmi Party',
+                'samajwadi': 'Samajwadi Party',
+                'bsp': 'BSP - Bahujan Samaj Party',
+                'npp': 'NPP - National People\'s Party'
+            };
+
+            return parties[partyId] || 'Your Selected Party';
+        }
+
+        // Initialize page
+        window.addEventListener('DOMContentLoaded', () => {
+            const partyName = getPartyFromUrl();
+            document.getElementById('partyName').textContent = partyName;
+        });
+    </script>
+</body>
+</html>

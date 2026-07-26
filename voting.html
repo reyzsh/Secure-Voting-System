@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Your Vote - SecureVote</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .voting-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .voting-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .voting-header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .voting-header p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .user-info {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .voting-status {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-badge.voted {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+
+        .parties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .party-card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .party-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .party-card.selected {
+            border-color: #27ae60;
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.05) 0%, rgba(39, 174, 96, 0.1) 100%);
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.2);
+        }
+
+        .party-logo {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .party-card.selected .party-logo {
+            border-color: #27ae60;
+            box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.2);
+        }
+
+        .party-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .party-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .party-code {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .vote-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .vote-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .vote-btn:active {
+            transform: translateY(0);
+        }
+
+        .party-card:not(.selected) .vote-btn {
+            opacity: 0.7;
+        }
+
+        .action-area {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .confirm-vote-btn {
+            padding: 16px 50px;
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: none;
+        }
+
+        .confirm-vote-btn.show {
+            display: inline-block;
+        }
+
+        .confirm-vote-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(39, 174, 96, 0.4);
+        }
+
+        .confirm-vote-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .logout-btn {
+            padding: 14px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .party-selected-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn.confirm {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .modal-btn.confirm:hover {
+            transform: translateY(-2px);
+        }
+
+        .modal-btn.cancel {
+            background: #e0e0e0;
+            color: #333;
+            flex: 1;
+        }
+
+        .modal-btn.cancel:hover {
+            background: #ccc;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+            padding: 10px;
+            background: #f8d7da;
+            border-radius: 5px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .voting-container {
+                padding: 30px 20px;
+            }
+
+            .voting-header h1 {
+                font-size: 28px;
+            }
+
+            .parties-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 20px;
+            }
+
+            .party-logo {
+                width: 100px;
+                height: 100px;
+                margin-bottom: 15px;
+            }
+
+            .party-name {
+                font-size: 16px;
+            }
+
+            .action-area {
+                flex-direction: column;
+            }
+
+            .confirm-vote-btn {
+                width: 100%;
+            }
+
+            .logout-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="voting-container">
+        <div class="voting-header">
+            <h1>🗳️ Cast Your Vote</h1>
+            <p>Select a party and cast your vote in this important election</p>
+            <div class="user-info" id="userInfo">
+                Welcome, Voter!
+            </div>
+        </div>
+
+        <div class="voting-status" id="votingStatusArea">
+            <div class="status-badge" id="votingStatusBadge">
+                Ready to vote - Choose a party
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="parties-grid" id="partiesGrid">
+            <!-- Party cards will be populated here -->
+        </div>
+
+        <div class="action-area">
+            <button class="confirm-vote-btn" id="confirmVoteBtn">✓ Confirm Vote</button>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content">
+            <h2>Confirm Your Vote</h2>
+            <p>Are you sure you want to vote for:</p>
+            <div class="party-selected-name" id="selectedPartyDisplay">
+                Party Name
+            </div>
+            <p style="font-size: 13px; color: #999;">This action cannot be undone. You will not be able to vote again.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" id="cancelBtn">Cancel</button>
+                <button class="modal-btn confirm" id="submitVoteBtn">Yes, Vote for This Party</button>
+            </div>
+            <div class="loading" id="submitLoading">
+                <div class="spinner"></div>
+                <p>Submitting your vote...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Party data
+        const parties = [
+            { id: 'bjp', name: 'BJP', code: 'Indian People\'s Party', image: 'images/bjp.png' },
+            { id: 'congress', name: 'Congress', code: 'Indian National Congress', image: 'images/congress.jpg' },
+            { id: 'aap', name: 'AAP', code: 'Aam Aadmi Party', image: 'images/AAP.jpg' },
+            { id: 'samajwadi', name: 'Samajwadi Party', code: 'SP', image: 'images/samajwadi.jpg' },
+            { id: 'bsp', name: 'BSP', code: 'Bahujan Samaj Party', image: 'images/BSP.png' },
+            { id: 'npp', name: 'NPP', code: 'National People\'s Party', image: 'images/Npp.jpg' }
+        ];
+
+        let currentUser = null;
+        let selectedPartyId = null;
+
+        // Get current user from session/localStorage
+        function getCurrentUser() {
+            const user = JSON.parse(localStorage.getItem('currentUser'));
+            if (!user) {
+                window.location.href = '/';
+                return;
+            }
+            return user;
+        }
+
+        // Initialize voting page
+        function initVotingPage() {
+            currentUser = getCurrentUser();
+            if (!currentUser) return;
+
+            // Set user info
+            document.getElementById('userInfo').textContent = 
+                `Welcome, ${currentUser.firstName} ${currentUser.lastName}!`;
+
+            // Check if already voted
+            checkVotingStatus();
+
+            // Render party cards
+            renderParties();
+
+            // Event listeners
+            document.getElementById('confirmVoteBtn').addEventListener('click', confirmVote);
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                document.getElementById('confirmationModal').classList.remove('show');
+            });
+            document.getElementById('submitVoteBtn').addEventListener('click', submitVote);
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+        }
+
+        function renderParties() {
+            const grid = document.getElementById('partiesGrid');
+            grid.innerHTML = '';
+
+            parties.forEach(party => {
+                const card = document.createElement('div');
+                card.className = 'party-card';
+                card.innerHTML = `
+                    <div class="party-logo">
+                        <img src="${party.image}" alt="${party.name}">
+                    </div>
+                    <div class="party-name">${party.name}</div>
+                    <div class="party-code">${party.code}</div>
+                    <button class="vote-btn" data-party-id="${party.id}">VOTE</button>
+                `;
+
+                card.addEventListener('click', () => selectParty(party.id, party.name));
+                grid.appendChild(card);
+            });
+        }
+
+        function selectParty(partyId, partyName) {
+            // Remove previous selection
+            document.querySelectorAll('.party-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Select new party
+            selectedPartyId = partyId;
+            event.currentTarget.classList.add('selected');
+
+            // Show confirm button
+            document.getElementById('confirmVoteBtn').classList.add('show');
+
+            // Update status
+            document.getElementById('votingStatusBadge').textContent = 
+                `You have selected ${partyName}`;
+            document.getElementById('votingStatusBadge').style.background = '#d4edda';
+            document.getElementById('votingStatusBadge').style.color = '#155724';
+            document.getElementById('votingStatusBadge').style.borderColor = '#c3e6cb';
+        }
+
+        function confirmVote() {
+            if (!selectedPartyId) {
+                showError('Please select a party first');
+                return;
+            }
+
+            const partyName = parties.find(p => p.id === selectedPartyId).name;
+            document.getElementById('selectedPartyDisplay').textContent = partyName;
+            document.getElementById('confirmationModal').classList.add('show');
+        }
+
+        async function submitVote() {
+            const submitBtn = document.getElementById('submitVoteBtn');
+            const loading = document.getElementById('submitLoading');
+
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: currentUser.id,
+                        partyId: selectedPartyId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Redirect to thank you page
+                    localStorage.removeItem('currentUser');
+                    setTimeout(() => {
+                        window.location.href = '/thank-you?party=' + selectedPartyId;
+                    }, 500);
+                } else {
+                    showError(data.message || 'Error submitting vote');
+                    submitBtn.disabled = false;
+                    loading.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Vote submission error:', error);
+                showError('An error occurred while submitting your vote');
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+
+        function checkVotingStatus() {
+            // Check if user has already voted
+            fetch('/api/voting-status?userId=' + currentUser.id)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.hasVoted) {
+                        showAlreadyVoted(data.partyVoted);
+                    }
+                })
+                .catch(error => console.error('Error checking voting status:', error));
+        }
+
+        function showAlreadyVoted(partyName) {
+            document.getElementById('votingStatusBadge').textContent = 
+                `You have already voted for ${partyName}`;
+            document.getElementById('votingStatusBadge').classList.add('voted');
+
+            // Disable all voting functionality
+            document.getElementById('partiesGrid').style.opacity = '0.5';
+            document.getElementById('partiesGrid').style.pointerEvents = 'none';
+            document.getElementById('confirmVoteBtn').style.display = 'none';
+
+            document.querySelectorAll('.vote-btn').forEach(btn => {
+                btn.disabled = true;
+                btn.textContent = 'Already Voted';
+            });
+        }
+
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            setTimeout(() => {
+                errorElement.classList.remove('show');
+            }, 5000);
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/';
+        }
+
+        // Initialize page
+        window.addEventListener('DOMContentLoaded', initVotingPage);
+    </script>
+</body>
+</html>

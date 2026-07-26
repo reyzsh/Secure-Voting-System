@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms and Conditions - SecureVote</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .terms-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px 40px;
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+
+        .terms-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo-badge {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .header-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .tagline {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tagline::before {
+            content: "🔒";
+            font-size: 14px;
+        }
+
+        .last-updated {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .terms-content p {
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .terms-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .section-content {
+            margin-left: 40px;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .contact-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .contact-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .contact-link:hover {
+            text-decoration: underline;
+        }
+
+        .final-note {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 40px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .final-note p {
+            font-size: 14px;
+            color: #444;
+            margin-bottom: 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .terms-container {
+                padding: 30px 20px;
+            }
+
+            .section-content {
+                margin-left: 0;
+            }
+
+            .section-title {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="terms-container">
+        <div class="terms-header">
+            <div class="logo-badge">🛡️</div>
+            <div class="header-text">
+                <h1>SecureVote</h1>
+                <div class="tagline">Secure. Transparent. Trusted.</div>
+            </div>
+        </div>
+
+        <h2 style="font-size: 32px; margin-bottom: 15px; color: #333;">Terms and Conditions</h2>
+        <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Please read these Terms and Conditions carefully before using the SecureVote platform.</p>
+
+        <div class="last-updated">
+            Last updated: May 20, 2024
+        </div>
+
+        <div class="terms-content">
+            <!-- Intro -->
+            <p>These Terms and Conditions ("Terms") govern your access to and use of the SecureVote platform and related services collectively. The "Service") provided by SecureVote ("we", "us", or "our"). By accessing or using the Service, you agree to be bound by these Terms.</p>
+
+            <!-- Section 1 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">📋</div>
+                    1. Acceptance of Terms
+                </div>
+                <div class="section-content">
+                    <p>By accessing or using the SecureVote platform, you acknowledge that you have read, understood, and agree to be bound by these Terms and our Privacy Policy. If you do not agree with any part of these Terms, you must not use the Service.</p>
+                </div>
+            </div>
+
+            <!-- Section 2 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">👤</div>
+                    2. Eligibility
+                </div>
+                <div class="section-content">
+                    <p>You must be of legal voting age as required by the applicable election and authorized to participate in the election or voting event to use this Service. By using SecureVote, you represent and warrant that you meet these eligibility requirements.</p>
+                </div>
+            </div>
+
+            <!-- Section 3 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">🔐</div>
+                    3. Account and Access
+                </div>
+                <div class="section-content">
+                    <p>Eligible users may be provided with unique credentials or verification methods to access the platform. You are responsible for maintaining the confidentiality of your credentials and for all activities that occur under your account. Do not share your credentials with anyone. Notify us immediately of any unauthorized access or suspected security breach.</p>
+                </div>
+            </div>
+
+            <!-- Section 4 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">✓</div>
+                    4. Use of the Service
+                </div>
+                <div class="section-content">
+                    <p>SecureVote is intended solely for authorized voting purposes. You agree to use the Service only in accordance with all applicable laws and these Terms. You agree not to attempt to interfere with, disrupt, or compromise the integrity, security, or availability of the Service.</p>
+                </div>
+            </div>
+
+            <!-- Section 5 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">⛔</div>
+                    5. Prohibited Conduct
+                </div>
+                <div class="section-content">
+                    <p>You agree not to: (a) vote more than once in the same election; (b) attempt to alter, tamper with, or hack the platform; (c) submit false information; (d) interfere with the voting process or the rights of other voters; or (e) use the Service for any unlawful or fraudulent purpose.</p>
+                </div>
+            </div>
+
+            <!-- Section 6 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">🔒</div>
+                    6. Privacy and Data Protection
+                </div>
+                <div class="section-content">
+                    <p>We take the privacy and security of your information seriously. All voting data is encrypted, securely stored, and used solely for the purpose of administering the voting process. Please review our Privacy Policy to understand how we collect, use, and protect your data.</p>
+                </div>
+            </div>
+
+            <!-- Section 7 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">⚖️</div>
+                    7. Disclaimer of Warranties
+                </div>
+                <div class="section-content">
+                    <p>The Service is provided on an "as is" and "as available" basis. We do not guarantee that the Service will be uninterrupted, error-free, or completely secure, though we strive to maintain the highest standards of security and reliability.</p>
+                </div>
+            </div>
+
+            <!-- Section 8 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">ℹ️</div>
+                    8. Limitation of Liability
+                </div>
+                <div class="section-content">
+                    <p>To the maximum extent permitted by law, SecureVote and its affiliates, officers, employees, and partners shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of or related to your use of the Service.</p>
+                </div>
+            </div>
+
+            <!-- Section 9 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">📝</div>
+                    9. Changes to Terms
+                </div>
+                <div class="section-content">
+                    <p>We may update these Terms from time to time. Any changes will be posted on this page with an updated "Last updated" date. Your continued use of the Service after changes are posted constitutes your acceptance of the revised Terms.</p>
+                </div>
+            </div>
+
+            <!-- Section 10 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">⚖️</div>
+                    10. Governing Law
+                </div>
+                <div class="section-content">
+                    <p>These Terms shall be governed by and construed in accordance with the laws of the jurisdiction in which the election is administered, without regard to its conflict of law principles.</p>
+                </div>
+            </div>
+
+            <!-- Section 11 -->
+            <div class="terms-section">
+                <div class="section-title">
+                    <div class="section-icon">📞</div>
+                    11. Contact Us
+                </div>
+                <div class="section-content">
+                    <p>If you have any questions or concerns about these Terms, please contact us at:</p>
+                    <div class="contact-section">
+                        <p>📧 <a href="mailto:support@securevote.com" class="contact-link">support@securevote.com</a></p>
+                        <p>🌐 <a href="https://www.securevote.com" class="contact-link">www.securevote.com</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Note -->
+            <div class="final-note">
+                <p><strong>SecureVote is committed to providing a secure, transparent, and trustworthy voting experience for all eligible users. Thank you for using SecureVote.</strong></p>
+            </div>
+
+            <a href="/" class="back-link">← Back to Login</a>
+        </div>
+    </div>
+</body>
+</html>
