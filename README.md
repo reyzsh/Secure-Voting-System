@@ -150,7 +150,3 @@ http://localhost:3000
 This project was developed for educational and demonstration purposes only. It is not affiliated with any government election authority and should not be used for official elections without extensive security testing, legal compliance, and infrastructure improvements.
 
 ---
-
-## Author
-
-Developed by **Reyaansh Singh**
