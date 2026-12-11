@@ -2,118 +2,186 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
-const bodyParser = require('body-parser');
+const session = require('express-session');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const isProduction = process.env.NODE_ENV === 'production';
 
-// Middleware
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+if (isProduction && !process.env.SESSION_SECRET) {
+    throw new Error('SESSION_SECRET is required');
+}
 
-// Serve static files (HTML, CSS, images)
-app.use(express.static(path.join(__dirname)));
+if (isProduction) {
+    app.set('trust proxy', 1);
+}
 
-// Users database file
+app.use(helmet({
+    contentSecurityPolicy: false
+}));
+
+app.use(express.json({ limit: '16kb' }));
+
+app.use(session({
+    secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'strict',
+        maxAge: 60 * 60 * 1000
+    }
+}));
+
+app.use('/images', express.static(
+    path.join(__dirname, 'images')
+));
+
+app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+
+    if (req.method === 'POST' && !req.is('application/json')) {
+        return res.status(415).json({
+            message: 'JSON request required'
+        });
+    }
+
+    next();
+});
+
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    message: {
+        message: 'Too many attempts. Try again later.'
+    }
+});
+
 const usersDbPath = path.join(__dirname, 'users.json');
 
-// Initialize users database if it doesn't exist
 if (!fs.existsSync(usersDbPath)) {
-    fs.writeFileSync(usersDbPath, JSON.stringify([], null, 2));
+    fs.writeFileSync(usersDbPath, '[]');
 }
 
-// Read users from database
 function readUsers() {
-    try {
-        const data = fs.readFileSync(usersDbPath, 'utf8');
-        return JSON.parse(data);
-    } catch (error) {
-        return [];
-    }
+    return JSON.parse(fs.readFileSync(usersDbPath, 'utf8'));
 }
 
-// Write users to database
 function writeUsers(users) {
-    fs.writeFileSync(usersDbPath, JSON.stringify(users, null, 2));
+    const tempPath = usersDbPath + '.tmp';
+    fs.writeFileSync(tempPath, JSON.stringify(users, null, 2));
+    fs.renameSync(tempPath, usersDbPath);
 }
 
-// Check if username exists
-app.post('/api/check-username', (req, res) => {
-    const { username } = req.body;
+function requireAuth(req, res, next) {
+    if (!req.session.userId) {
+        return res.status(401).json({
+            message: 'Please log in first'
+        });
+    }
+    next();
+}
 
-    if (!username || username.trim().length < 3) {
+function clean(value) {
+    return typeof value === 'string' ? value.trim() : '';
+}
+
+function publicUser(user) {
+    return {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        username: user.username
+    };
+}
+
+app.post('/api/check-username', (req, res) => {
+    const username = clean(req.body.username);
+
+    if (username.length < 3 || username.length > 50) {
         return res.json({ available: false });
     }
 
-    const users = readUsers();
-    const exists = users.some(user => user.username.toLowerCase() === username.toLowerCase());
+    const exists = readUsers().some(user =>
+        user.username.toLowerCase() === username.toLowerCase()
+    );
 
     res.json({ available: !exists });
 });
 
-// Signup endpoint
-app.post('/api/signup', async (req, res) => {
+app.post('/api/signup', authLimiter, async (req, res) => {
     try {
-        const { firstName, middleName, lastName, username, password } = req.body;
+        const firstName = clean(req.body.firstName);
+        const middleName = clean(req.body.middleName);
+        const lastName = clean(req.body.lastName);
+        const username = clean(req.body.username);
+        const password = req.body.password;
 
-        // Validation
-        if (!firstName || firstName.trim().length < 2) {
-            return res.status(400).json({ 
-                message: 'First name must be at least 2 characters',
+        if (firstName.length < 2 || firstName.length > 80) {
+            return res.status(400).json({
+                message: 'Invalid first name',
                 field: 'firstName'
             });
         }
 
-        if (!lastName || lastName.trim().length < 2) {
-            return res.status(400).json({ 
-                message: 'Last name must be at least 2 characters',
+        if (lastName.length < 2 || lastName.length > 80) {
+            return res.status(400).json({
+                message: 'Invalid last name',
                 field: 'lastName'
             });
         }
 
-        if (!username || username.trim().length < 3) {
-            return res.status(400).json({ 
-                message: 'Username must be at least 3 characters',
+        if (middleName.length > 80) {
+            return res.status(400).json({
+                message: 'Invalid middle name',
+                field: 'middleName'
+            });
+        }
+
+        if (username.length < 3 || username.length > 50) {
+            return res.status(400).json({
+                message: 'Invalid username',
                 field: 'username'
             });
         }
 
-        // Password validation
-        const passwordRules = {
-            uppercase: /[A-Z]/.test(password),
-            lowercase: /[a-z]/.test(password),
-            number: /[0-9]/.test(password),
-            symbol: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
-            length: password.length >= 8
-        };
-
-        if (!passwordRules.uppercase || !passwordRules.lowercase || 
-            !passwordRules.number || !passwordRules.symbol || !passwordRules.length) {
-            return res.status(400).json({ 
-                message: 'Password must contain uppercase, lowercase, number, symbol, and be at least 8 characters',
+        if (
+            typeof password !== 'string' ||
+            password.length < 8 ||
+            Buffer.byteLength(password, 'utf8') > 72 ||
+            !/[A-Z]/.test(password) ||
+            !/[a-z]/.test(password) ||
+            !/[0-9]/.test(password) ||
+            !/[^a-zA-Z0-9\s]/.test(password)
+        ) {
+            return res.status(400).json({
+                message: 'Password does not meet requirements',
                 field: 'password'
             });
         }
 
-        // Check if username exists
+        const hashedPassword = await bcrypt.hash(password, 10);
         const users = readUsers();
-        if (users.some(user => user.username.toLowerCase() === username.toLowerCase())) {
-            return res.status(400).json({ 
+
+        if (users.some(user =>
+            user.username.toLowerCase() === username.toLowerCase()
+        )) {
+            return res.status(400).json({
                 message: 'Username already taken',
                 field: 'username'
             });
         }
 
-        // Hash password
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        // Create new user
         const newUser = {
-            id: Date.now().toString(),
-            firstName: firstName.trim(),
-            middleName: middleName.trim(),
-            lastName: lastName.trim(),
-            username: username.trim(),
+            id: crypto.randomUUID(),
+            firstName,
+            middleName,
+            lastName,
+            username,
             password: hashedPassword,
             createdAt: new Date().toISOString(),
             hasVoted: false,
@@ -121,81 +189,84 @@ app.post('/api/signup', async (req, res) => {
             votedAt: null
         };
 
-        // Add user to database
         users.push(newUser);
         writeUsers(users);
 
-        console.log(`✅ New user registered: ${username}`);
-
-        res.status(201).json({ 
+        res.status(201).json({
             message: 'Account created successfully',
-            user: {
-                id: newUser.id,
-                firstName: newUser.firstName,
-                lastName: newUser.lastName,
-                username: newUser.username
-            }
+            user: publicUser(newUser)
         });
+
     } catch (error) {
         console.error('Signup error:', error);
-        res.status(500).json({ message: 'An error occurred during signup' });
+        res.status(500).json({
+            message: 'An error occurred during signup'
+        });
     }
 });
 
-// Login endpoint
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', authLimiter, async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const username = clean(req.body.username);
+        const password = req.body.password;
 
-        if (!username || !password) {
-            return res.status(400).json({ message: 'Username and password are required' });
+        if (!username || typeof password !== 'string' ||
+            Buffer.byteLength(password, 'utf8') > 72) {
+            return res.status(400).json({
+                message: 'Invalid username or password'
+            });
         }
 
-        // Find user
-        const users = readUsers();
-        const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+        const user = readUsers().find(u =>
+            u.username.toLowerCase() === username.toLowerCase()
+        );
 
-        if (!user) {
-            return res.status(401).json({ message: 'Invalid username or password' });
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({
+                message: 'Invalid username or password'
+            });
         }
 
-        // Compare passwords
-        const passwordMatch = await bcrypt.compare(password, user.password);
-
-        if (!passwordMatch) {
-            return res.status(401).json({ message: 'Invalid username or password' });
-        }
-
-        console.log(`✅ User logged in: ${username}`);
-
-        res.json({ 
-            message: 'Login successful',
-            user: {
-                id: user.id,
-                firstName: user.firstName,
-                lastName: user.lastName,
-                username: user.username
+        req.session.regenerate(error => {
+            if (error) {
+                return res.status(500).json({
+                    message: 'Login failed'
+                });
             }
+
+            req.session.userId = user.id;
+
+            req.session.save(error => {
+                if (error) {
+                    return res.status(500).json({
+                        message: 'Login failed'
+                    });
+                }
+
+                res.json({
+                    message: 'Login successful',
+                    user: publicUser(user)
+                });
+            });
         });
+
     } catch (error) {
         console.error('Login error:', error);
-        res.status(500).json({ message: 'An error occurred during login' });
+        res.status(500).json({
+            message: 'An error occurred during login'
+        });
     }
 });
 
-// Check voting status
-app.get('/api/voting-status', (req, res) => {
-    const userId = req.query.userId;
-
-    if (!userId) {
-        return res.status(400).json({ message: 'User ID is required' });
-    }
-
-    const users = readUsers();
-    const user = users.find(u => u.id === userId);
+app.get('/api/voting-status', requireAuth, (req, res) => {
+    const user = readUsers().find(u =>
+        u.id === req.session.userId
+    );
 
     if (!user) {
-        return res.status(404).json({ message: 'User not found' });
+        return res.status(404).json({
+            message: 'User not found'
+        });
     }
 
     res.json({
@@ -204,38 +275,47 @@ app.get('/api/voting-status', (req, res) => {
     });
 });
 
-// Cast vote endpoint
-app.post('/api/vote', (req, res) => {
-    const { userId, partyId } = req.body;
+const validParties = [
+    'bjp',
+    'congress',
+    'aap',
+    'samajwadi',
+    'bsp',
+    'npp'
+];
 
-    if (!userId || !partyId) {
-        return res.status(400).json({ message: 'User ID and party ID are required' });
-    }
+app.post('/api/vote', requireAuth, (req, res) => {
+    const { partyId } = req.body;
+    const userId = req.session.userId;
 
-    const users = readUsers();
-    const userIndex = users.findIndex(u => u.id === userId);
-
-    if (userIndex === -1) {
-        return res.status(404).json({ message: 'User not found' });
-    }
-
-    // Check if user has already voted
-    if (users[userIndex].hasVoted) {
-        return res.status(400).json({ 
-            message: 'You have already voted. You cannot vote again.',
-            hasVoted: true,
-            partyVoted: users[userIndex].partyVoted
+    if (!validParties.includes(partyId)) {
+        return res.status(400).json({
+            message: 'Invalid party selection'
         });
     }
 
-    // Record the vote
-    users[userIndex].hasVoted = true;
-    users[userIndex].partyVoted = partyId;
-    users[userIndex].votedAt = new Date().toISOString();
+    const users = readUsers();
+    const user = users.find(u => u.id === userId);
+
+    if (!user) {
+        return res.status(404).json({
+            message: 'User not found'
+        });
+    }
+
+    if (user.hasVoted) {
+        return res.status(400).json({
+            message: 'You have already voted.',
+            hasVoted: true,
+            partyVoted: user.partyVoted
+        });
+    }
+
+    user.hasVoted = true;
+    user.partyVoted = partyId;
+    user.votedAt = new Date().toISOString();
 
     writeUsers(users);
-
-    console.log(`✅ Vote recorded: User ${userId} voted for party ${partyId}`);
 
     res.json({
         message: 'Vote recorded successfully',
@@ -243,40 +323,59 @@ app.post('/api/vote', (req, res) => {
     });
 });
 
-// Serve the login page at root
-app.get('/', (req, res) => {
+app.post('/api/logout', (req, res) => {
+    req.session.destroy(error => {
+        if (error) {
+            return res.status(500).json({
+                message: 'Logout failed'
+            });
+        }
+
+        res.clearCookie('connect.sid');
+
+        res.json({
+            message: 'Logged out successfully'
+        });
+    });
+});
+
+app.get(['/', '/login.html'], (req, res) => {
     res.sendFile(path.join(__dirname, 'login.html'));
 });
 
-// Serve the signup page
-app.get('/signup', (req, res) => {
+app.get(['/signup', '/signup.html'], (req, res) => {
     res.sendFile(path.join(__dirname, 'signup.html'));
 });
 
-// Serve the terms and conditions page
-app.get('/terms', (req, res) => {
+app.get(['/terms', '/terms.html'], (req, res) => {
     res.sendFile(path.join(__dirname, 'terms.html'));
 });
 
-// Serve the voting page
-app.get('/voting', (req, res) => {
+app.get(['/voting', '/voting.html'], (req, res) => {
+    if (!req.session.userId) {
+        return res.redirect('/');
+    }
+
+    res.set('Cache-Control', 'no-store');
     res.sendFile(path.join(__dirname, 'voting.html'));
 });
 
-// Serve the thank you page
-app.get('/thank-you', (req, res) => {
+app.get(['/thank-you', '/thank-you.html'], (req, res) => {
     res.sendFile(path.join(__dirname, 'thank-you.html'));
 });
 
-// Redirect any other routes to home
-app.get('*', (req, res) => {
-    res.redirect('/');
+app.use((req, res) => {
+    res.status(404).send('Page not found');
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`🔓 Voting System Server running on http://localhost:${PORT}`);
-    console.log(`📝 Signup: http://localhost:${PORT}/signup`);
-    console.log(`📋 Terms: http://localhost:${PORT}/terms`);
-    console.log(`Press Ctrl+C to stop the server`);
+app.use((error, req, res, next) => {
+    console.error(error);
+
+    res.status(500).json({
+        message: 'Internal server error'
+    });
+});
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`SecureVote running on port ${PORT}`);
 });

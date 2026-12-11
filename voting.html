@@ -410,7 +410,7 @@
     <div class="voting-container">
         <div class="voting-header">
             <h1>🗳️ Cast Your Vote</h1>
-            <p>Select a party and cast your vote in this important election</p>
+            <p>Educational demonstration only. This is not an official election. Use fictional accounts and test votes only.</p>
             <div class="user-info" id="userInfo">
                 Welcome, Voter!
             </div>
@@ -518,12 +518,12 @@
                     <button class="vote-btn" data-party-id="${party.id}">VOTE</button>
                 `;
 
-                card.addEventListener('click', () => selectParty(party.id, party.name));
+                card.addEventListener('click', (event) => selectParty(party.id, party.name, event));
                 grid.appendChild(card);
             });
         }
 
-        function selectParty(partyId, partyName) {
+        function selectParty(partyId, partyName, event) {
             // Remove previous selection
             document.querySelectorAll('.party-card').forEach(card => {
                 card.classList.remove('selected');
@@ -569,7 +569,6 @@
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        userId: currentUser.id,
                         partyId: selectedPartyId
                     })
                 });
@@ -578,11 +577,20 @@
 
                 if (response.ok) {
                     // Redirect to thank you page
-                    localStorage.removeItem('currentUser');
-                    setTimeout(() => {
-                        window.location.href = '/thank-you?party=' + selectedPartyId;
-                    }, 500);
+                    try {
+                        await endSession();
+                        window.location.replace('/thank-you?party=' + encodeURIComponent(selectedPartyId));
+                    } catch (error) {
+                        document.getElementById('confirmationModal').classList.remove('show');
+                        showAlreadyVoted(selectedPartyId);
+                        showError('Vote recorded, but logout failed. Please use Logout to retry.');
+                    }
                 } else {
+                    if (response.status === 401) {
+                        localStorage.removeItem('currentUser');
+                        window.location.replace('/');
+                        return;
+                    }
                     showError(data.message || 'Error submitting vote');
                     submitBtn.disabled = false;
                     loading.style.display = 'none';
@@ -597,8 +605,16 @@
 
         function checkVotingStatus() {
             // Check if user has already voted
-            fetch('/api/voting-status?userId=' + currentUser.id)
-                .then(response => response.json())
+            fetch('/api/voting-status')
+                .then(response => {
+                    if (response.status === 401) {
+                        localStorage.removeItem('currentUser');
+                        window.location.replace('/');
+                        throw new Error('Session expired');
+                    }
+                    if (!response.ok) throw new Error('Status check failed');
+                    return response.json();
+                })
                 .then(data => {
                     if (data.hasVoted) {
                         showAlreadyVoted(data.partyVoted);
@@ -632,9 +648,23 @@
             }, 5000);
         }
 
-        function logout() {
+        async function endSession() {
+            const response = await fetch('/api/logout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+            if (!response.ok) throw new Error('Logout failed');
             localStorage.removeItem('currentUser');
-            window.location.href = '/';
+        }
+
+        async function logout() {
+            try {
+                await endSession();
+                window.location.replace('/');
+            } catch (error) {
+                showError('Logout failed. Please try again.');
+            }
         }
 
         // Initialize page
