@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You - SecureVote</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .thank-you-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px 50px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: scaleUp 0.6s ease-out;
+        }
+
+        @keyframes scaleUp {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .checkmark {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            position: relative;
+            animation: popIn 0.6s ease-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .checkmark::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+            color: white;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            margin-top: 20px;
+        }
+
+        .thank-you-message {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .demo-badge {
+            display: table;
+            margin: 0 auto 20px;
+            padding: 6px 15px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border-radius: 20px;
+        }
+
+        .party-voted {
+            background: linear-gradient(
+                135deg,
+                rgba(39, 174, 96, 0.05) 0%,
+                rgba(39, 174, 96, 0.1) 100%
+            );
+            border: 2px solid #27ae60;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .party-voted p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .party-voted-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #27ae60;
+        }
+
+        .voting-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .voting-info strong {
+            color: #333;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-direction: column;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(
+                135deg,
+                #667eea 0%,
+                #764ba2 100%
+            );
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+
+        .footer-message {
+            font-size: 12px;
+            color: #999;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+            line-height: 1.6;
+        }
+
+        .footer-message strong {
+            color: #667eea;
+        }
+
+        .footer-message a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer-message a:hover {
+            text-decoration: underline;
+        }
+
+        #statusMessage {
+            color: white;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .thank-you-container {
+                padding: 40px 25px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .checkmark {
+                width: 60px;
+                height: 60px;
+            }
+
+            .checkmark::after {
+                font-size: 40px;
+            }
+
+            .party-voted-name {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="thank-you-container" id="receipt" hidden>
+
+        <div class="checkmark"></div>
+
+        <h1>Thank You for Voting!</h1>
+
+        <div class="demo-badge">
+            INTERACTIVE DEMO
+        </div>
+
+        <p class="thank-you-message">
+            Your demonstration vote has been successfully recorded
+            for this browser session.
+        </p>
+
+        <div class="party-voted" id="partyVotedBox">
+
+            <p>You voted for:</p>
+
+            <div class="party-voted-name" id="partyName">
+                Loading...
+            </div>
+
+        </div>
+
+        <div class="voting-info">
+
+            <p><strong>Important Information:</strong></p>
+
+            <p>✓ Your demonstration vote has been recorded</p>
+
+            <p>✓ Only one vote is permitted per demo session</p>
+
+            <p>✓ Your vote is stored temporarily in your browser</p>
+
+            <p>✓ No official votes are cast or transmitted</p>
+
+        </div>
+
+        <div class="button-group">
+
+            <button
+                type="button"
+                onclick="logout()"
+                class="btn btn-primary"
+            >
+                Back to Home
+            </button>
+
+            <a
+                href="./voting.html"
+                class="btn btn-secondary"
+            >
+                View Your Vote
+            </a>
+
+        </div>
+
+        <div class="footer-message">
+
+            <strong>SecureVote</strong> | Educational Project
+
+            <br>
+
+            Browser-Based Voting Simulation
+
+            <br><br>
+
+            Not affiliated with any government or election authority.
+
+            <br>
+
+            <a href="./terms.html">Learn more</a>
+
+        </div>
+
+    </div>
+
+    <p id="statusMessage">
+        Loading your demonstration vote...
+    </p>
+
+    <script src="./demo.js"></script>
+
+    <script>
+
+        const parties = {
+            bjp: 'BJP - Bharatiya Janata Party',
+            congress: 'Indian National Congress',
+            aap: 'AAP - Aam Aadmi Party',
+            samajwadi: 'Samajwadi Party',
+            bsp: 'BSP - Bahujan Samaj Party',
+            npp: "NPP - National People's Party"
+        };
+
+        function loadVote() {
+
+            const receipt =
+                document.getElementById('receipt');
+
+            const statusMessage =
+                document.getElementById('statusMessage');
+
+            receipt.hidden = true;
+            statusMessage.hidden = false;
+
+            try {
+
+                const user = Demo.getUser();
+
+                if (!user) {
+
+                    window.location.replace('./index.html');
+
+                    return;
+
+                }
+
+                const recordedVote = Demo.getVote();
+
+                if (!recordedVote) {
+
+                    window.location.replace('./voting.html');
+
+                    return;
+
+                }
+
+                if (!Object.prototype.hasOwnProperty.call(
+                    parties,
+                    recordedVote
+                )) {
+
+                    statusMessage.textContent =
+                        'Invalid demonstration vote. Please restart the demo.';
+
+                    return;
+
+                }
+
+                document.getElementById('partyName').textContent =
+                    parties[recordedVote];
+
+                statusMessage.hidden = true;
+
+                receipt.hidden = false;
+
+            } catch (error) {
+
+                console.error('Demo vote error:', error);
+
+                statusMessage.textContent =
+                    'Unable to load your demonstration vote. Please refresh the page.';
+
+            }
+
+        }
+
+        function logout() {
+
+            try {
+
+                Demo.logout();
+
+            } catch (error) {
+
+                console.error('Logout error:', error);
+
+                alert('Unable to end the demo session. Please try again.');
+
+            }
+
+        }
+
+        window.addEventListener(
+            'DOMContentLoaded',
+            loadVote
+        );
+
+        window.addEventListener('pageshow', function(event) {
+
+            if (event.persisted) {
+
+                loadVote();
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thank You - SecureVote</title>
+
     <style>
         * {
             margin: 0;
@@ -36,6 +37,7 @@
                 opacity: 0;
                 transform: translateY(30px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -53,6 +55,7 @@
                 opacity: 0;
                 transform: scale(0.5);
             }
+
             to {
                 opacity: 1;
                 transform: scale(1);
@@ -73,9 +76,11 @@
             0% {
                 transform: scale(0);
             }
+
             50% {
                 transform: scale(1.1);
             }
+
             100% {
                 transform: scale(1);
             }
@@ -108,7 +113,11 @@
         }
 
         .party-voted {
-            background: linear-gradient(135deg, rgba(39, 174, 96, 0.05) 0%, rgba(39, 174, 96, 0.1) 100%);
+            background: linear-gradient(
+                135deg,
+                rgba(39, 174, 96, 0.05) 0%,
+                rgba(39, 174, 96, 0.1) 100%
+            );
             border: 2px solid #27ae60;
             border-radius: 12px;
             padding: 20px;
@@ -185,6 +194,7 @@
             margin-top: 30px;
             padding-top: 30px;
             border-top: 1px solid #eee;
+            line-height: 1.6;
         }
 
         .footer-message strong {
@@ -224,62 +234,187 @@
         }
     </style>
 </head>
+
 <body>
-    <div class="thank-you-container">
+
+    <div class="thank-you-container" id="receipt" hidden>
+
         <div class="checkmark"></div>
 
         <h1>Thank You for Voting!</h1>
 
         <p class="thank-you-message">
-            Your vote has been successfully recorded and is secure in our blockchain-based voting system.
+            Your demonstration vote has been successfully recorded.
         </p>
 
         <div class="party-voted" id="partyVotedBox">
+
             <p>You voted for:</p>
-            <div class="party-voted-name" id="partyName">Party Name</div>
+
+            <div class="party-voted-name" id="partyName">
+                Loading...
+            </div>
+
         </div>
 
         <div class="voting-info">
+
             <p><strong>Important Information:</strong></p>
-            <p>✓ Your vote has been encrypted and securely stored</p>
-            <p>✓ Your vote is final and cannot be changed</p>
-            <p>✓ You cannot vote again in this election</p>
-            <p>✓ Election results will be announced soon</p>
+
+            <p>✓ Your vote has been recorded</p>
+
+            <p>✓ Your submitted vote cannot be changed</p>
+
+            <p>✓ Only one vote is allowed per account</p>
+
+            <p>✓ This is an educational demonstration</p>
+
         </div>
 
         <div class="button-group">
-            <a href="/" class="btn btn-primary">Back to Home</a>
-            <a href="/login-check" class="btn btn-secondary">View Your Vote</a>
+
+            <button onclick="logout()" class="btn btn-primary">
+                Back to Home
+            </button>
+
+            <a href="/voting" class="btn btn-secondary">
+                View Your Vote
+            </a>
+
         </div>
 
         <div class="footer-message">
-            This is a <strong>SecureVote</strong> election conducted using blockchain technology. <a href="/terms">Learn more</a>
+
+            <strong>SecureVote</strong> | Educational Project.
+
+            <br>
+
+            Not affiliated with any government or election authority.
+
+            <br>
+
+            <a href="/terms">Learn more</a>
+
         </div>
+
     </div>
 
-    <script>
-        // Get party from URL parameter
-        function getPartyFromUrl() {
-            const params = new URLSearchParams(window.location.search);
-            const partyId = params.get('party');
-            
-            const parties = {
-                'bjp': 'BJP - Bharatiya Janata Party',
-                'congress': 'Indian National Congress',
-                'aap': 'AAP - Aam Aadmi Party',
-                'samajwadi': 'Samajwadi Party',
-                'bsp': 'BSP - Bahujan Samaj Party',
-                'npp': 'NPP - National People\'s Party'
-            };
+    <p id="statusMessage" style="color:white; text-align:center;">
+        Verifying your vote...
+    </p>
 
-            return parties[partyId] || 'Your Selected Party';
+    <script>
+
+        const parties = {
+            bjp: 'BJP - Bharatiya Janata Party',
+            congress: 'Indian National Congress',
+            aap: 'AAP - Aam Aadmi Party',
+            samajwadi: 'Samajwadi Party',
+            bsp: 'BSP - Bahujan Samaj Party',
+            npp: "NPP - National People's Party"
+        };
+
+        async function loadVote() {
+
+            try {
+
+                const response = await fetch('/api/voting-status', {
+                    cache: 'no-store'
+                });
+
+                if (response.status === 401) {
+
+                    localStorage.removeItem('currentUser');
+
+                    window.location.replace('/');
+
+                    return;
+                }
+
+                if (!response.ok) {
+
+                    throw new Error('Unable to verify vote');
+
+                }
+
+                const data = await response.json();
+
+                if (!data.hasVoted) {
+
+                    window.location.replace('/voting');
+
+                    return;
+                }
+
+                document.getElementById('partyName').textContent =
+                    parties[data.partyVoted] || 'Recorded vote';
+
+                document.getElementById('statusMessage').hidden = true;
+
+                document.getElementById('receipt').hidden = false;
+
+            } catch (error) {
+
+                console.error('Vote verification error:', error);
+
+                document.getElementById('statusMessage').textContent =
+                    'Unable to verify your vote. Please refresh the page.';
+
+            }
+
         }
 
-        // Initialize page
-        window.addEventListener('DOMContentLoaded', () => {
-            const partyName = getPartyFromUrl();
-            document.getElementById('partyName').textContent = partyName;
+        async function logout() {
+
+            try {
+
+                const response = await fetch('/api/logout', {
+
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+
+                    body: JSON.stringify({})
+
+                });
+
+                if (!response.ok) {
+
+                    throw new Error('Logout failed');
+
+                }
+
+                localStorage.removeItem('currentUser');
+
+                window.location.replace('/');
+
+            } catch (error) {
+
+                console.error('Logout error:', error);
+
+                alert('Logout failed. Please try again.');
+
+            }
+
+        }
+
+        window.addEventListener('DOMContentLoaded', loadVote);
+
+        window.addEventListener('pageshow', (event) => {
+
+            if (event.persisted) {
+
+                document.getElementById('receipt').hidden = true;
+
+                loadVote();
+
+            }
+
         });
+
     </script>
+
 </body>
 </html>

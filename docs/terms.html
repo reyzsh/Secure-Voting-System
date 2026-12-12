@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms and Conditions - SecureVote</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .terms-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px 40px;
+        }
+
+        .terms-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .logo-badge {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .header-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .tagline {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .page-title {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .page-description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .demo-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .last-updated {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .terms-content p {
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .terms-section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .section-content {
+            margin-left: 40px;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .notice {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 35px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .contact-section {
+            background: linear-gradient(
+                135deg,
+                rgba(102, 126, 234, 0.05),
+                rgba(118, 75, 162, 0.05)
+            );
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .contact-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-link:hover {
+            text-decoration: underline;
+        }
+
+        .final-note {
+            background: linear-gradient(
+                135deg,
+                rgba(102, 126, 234, 0.1),
+                rgba(118, 75, 162, 0.1)
+            );
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 40px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .final-note p {
+            font-size: 14px;
+            color: #444;
+            margin-bottom: 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 22px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .terms-container {
+                padding: 30px 20px;
+            }
+
+            .section-content {
+                margin-left: 0;
+            }
+
+            .page-title {
+                font-size: 26px;
+            }
+
+            .section-title {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="terms-container">
+
+        <div class="terms-header">
+
+            <div class="logo-badge">🛡️</div>
+
+            <div class="header-text">
+                <h1>SecureVote</h1>
+                <div class="tagline">
+                    Electronic Voting System
+                </div>
+            </div>
+
+        </div>
+
+        <h2 class="page-title">
+            Terms and Conditions
+        </h2>
+
+        <p class="page-description">
+            Please read the following information before
+            accessing the SecureVote interactive demonstration.
+        </p>
+
+        <div class="demo-badge">
+            EDUCATIONAL PROJECT
+        </div>
+
+        <div class="last-updated">
+            Last updated: December 12, 2026
+        </div>
+
+        <div class="notice">
+            <strong>Important Disclaimer:</strong><br>
+            SecureVote is an educational software project.
+            It is not an official election platform and is
+            not affiliated with any government, political
+            party or election authority.
+            No official votes are cast through this website.
+        </div>
+
+        <div class="terms-content">
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">📋</div>
+                    1. Acceptance of Terms
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        By accessing SecureVote, you acknowledge
+                        that this website is a software demonstration
+                        created for educational and portfolio purposes.
+                        Your participation is voluntary.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">🎓</div>
+                    2. Purpose of the Project
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        SecureVote demonstrates the design and
+                        functionality of an electronic voting system,
+                        including user interaction, party selection,
+                        vote confirmation and duplicate vote prevention.
+                    </p>
+
+                    <p>
+                        The public website is a browser-based
+                        simulation of the original full-stack application.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">👤</div>
+                    3. Demo Account and Access
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        Visitors can access the public demonstration
+                        using a predefined fictional demo account.
+                        Registration and personal credentials are
+                        not required.
+                    </p>
+
+                    <p>
+                        Please do not enter real passwords, personal
+                        information or confidential details.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">🗳️</div>
+                    4. Demonstration Voting
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        Visitors may select a party and submit
+                        a simulated vote. Only one demonstration
+                        vote is permitted per active demo session.
+                    </p>
+
+                    <p>
+                        Logging out ends the session and clears
+                        the recorded demonstration vote.
+                        Visitors may then start a new session.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">⛔</div>
+                    5. Responsible Use
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        Users should not misrepresent this project
+                        as an official election service, intentionally
+                        disrupt the website or use the demonstration
+                        for fraudulent or unlawful purposes.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">🔒</div>
+                    6. Privacy and Data Storage
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        The public demonstration uses browser
+                        session storage to temporarily maintain
+                        the fictional demo account and selected vote.
+                    </p>
+
+                    <p>
+                        Demonstration votes are not transmitted
+                        to a voting server or stored in a central
+                        voting database.
+                    </p>
+
+                    <p>
+                        GitHub Pages hosts the public website and
+                        may process standard website access data
+                        under GitHub's own privacy policies.
+                    </p>
+
+                    <p>
+                        Browser storage is not equivalent to secure
+                        server-side authentication or encrypted
+                        vote storage.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">⚙️</div>
+                    7. Original Full-Stack Application
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        The original SecureVote application uses
+                        Node.js, Express, bcrypt password hashing,
+                        server-side session authentication and
+                        local JSON-based data storage.
+                    </p>
+
+                    <p>
+                        The source code and local installation
+                        instructions are available through the
+                        project's GitHub repository.
+                    </p>
+
+                    <p>
+                        Neither version is intended for use in
+                        real-world elections.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">⚖️</div>
+                    8. Political Neutrality
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        Political party names, symbols and logos
+                        are included solely to demonstrate the
+                        voting interface.
+                    </p>
+
+                    <p>
+                        Their inclusion does not constitute
+                        endorsement, affiliation or support
+                        for any political organization.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">ℹ️</div>
+                    9. Limitations
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        SecureVote is provided as an educational
+                        software demonstration without guarantees
+                        of uninterrupted availability, reliability
+                        or production-grade security.
+                    </p>
+
+                    <p>
+                        It must not be relied upon for official
+                        elections, binding decisions or sensitive
+                        personal information.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">📝</div>
+                    10. Project Updates
+                </div>
+
+                <div class="section-content">
+                    <p>
+                        Documentation and demonstration features
+                        may be updated to reflect improvements
+                        to the project.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="terms-section">
+
+                <div class="section-title">
+                    <div class="section-icon">💻</div>
+                    11. Developer and Source Code
+                </div>
+
+                <div class="section-content">
+
+                    <div class="contact-section">
+
+                        <p>
+                            <strong>Developer:</strong>
+                            Reyaansh Singh
+                        </p>
+
+                        <p>
+                            <strong>GitHub Profile:</strong><br>
+
+                            <a
+                                href="https://github.com/Reyzsh"
+                                class="contact-link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                github.com/Reyzsh
+                            </a>
+                        </p>
+
+                        <p>
+                            <strong>Project Repository:</strong><br>
+
+                            <a
+                                href="https://github.com/Reyzsh/Secure-Voting-System"
+                                class="contact-link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Secure-Voting-System
+                            </a>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="final-note">
+
+                <p>
+                    <strong>
+                        SecureVote is an educational exploration
+                        of electronic voting, web development
+                        and application security.
+                    </strong>
+                </p>
+
+                <p>
+                    Thank you for exploring the project.
+                </p>
+
+            </div>
+
+            <a href="./index.html" class="back-link">
+                ← Back to Demo
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

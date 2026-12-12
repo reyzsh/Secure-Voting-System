@@ -556,52 +556,57 @@
         }
 
         async function submitVote() {
-            const submitBtn = document.getElementById('submitVoteBtn');
-            const loading = document.getElementById('submitLoading');
+    const submitBtn = document.getElementById('submitVoteBtn');
+    const loading = document.getElementById('submitLoading');
 
-            submitBtn.disabled = true;
-            loading.style.display = 'block';
+    submitBtn.disabled = true;
+    loading.style.display = 'block';
 
-            try {
-                const response = await fetch('/api/vote', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        partyId: selectedPartyId
-                    })
-                });
+    try {
+        const response = await fetch('/api/vote', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                partyId: selectedPartyId
+            })
+        });
 
-                const data = await response.json();
+        const data = await response.json();
 
-                if (response.ok) {
-                    // Redirect to thank you page
-                    try {
-                        await endSession();
-                        window.location.replace('/thank-you?party=' + encodeURIComponent(selectedPartyId));
-                    } catch (error) {
-                        document.getElementById('confirmationModal').classList.remove('show');
-                        showAlreadyVoted(selectedPartyId);
-                        showError('Vote recorded, but logout failed. Please use Logout to retry.');
-                    }
-                } else {
-                    if (response.status === 401) {
-                        localStorage.removeItem('currentUser');
-                        window.location.replace('/');
-                        return;
-                    }
-                    showError(data.message || 'Error submitting vote');
-                    submitBtn.disabled = false;
-                    loading.style.display = 'none';
-                }
-            } catch (error) {
-                console.error('Vote submission error:', error);
-                showError('An error occurred while submitting your vote');
-                submitBtn.disabled = false;
-                loading.style.display = 'none';
-            }
+        if (response.status === 401) {
+            localStorage.removeItem('currentUser');
+            window.location.replace('/');
+            return;
         }
+
+        if (response.ok) {
+            window.location.replace('/thank-you');
+        } else {
+            document.getElementById('confirmationModal')
+                .classList.remove('show');
+
+            showError(data.message || 'Error submitting vote');
+
+            if (data.hasVoted) {
+                showAlreadyVoted(data.partyVoted);
+            }
+
+            submitBtn.disabled = false;
+            loading.style.display = 'none';
+        }
+
+    } catch (error) {
+        document.getElementById('confirmationModal')
+            .classList.remove('show');
+
+        showError('An error occurred while submitting your vote');
+
+        submitBtn.disabled = false;
+        loading.style.display = 'none';
+    }
+}
 
         function checkVotingStatus() {
             // Check if user has already voted
